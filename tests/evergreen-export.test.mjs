@@ -59,6 +59,9 @@ test("preview cannot submit to the live form, and publication requires an explic
 test("new homepage preserves the approved prelaunch service, rates and interest permission", () => {
   for (const html of [preview, production]) {
     assert.match(html, /Coming summer 2027/);
+    assert.match(html, /Electrolysis for permanent hair removal in American Canyon/);
+    assert.match(html, /Appointment hours<\/dt><dd>To be shared before opening/);
+    assert.doesNotMatch(html, /Monday–Friday · 8am–4pm/);
     assert.match(html, /Feel at home/);
     assert.match(html, /Napa, Solano, and Marin counties/);
     assert.match(html, /data-request-type="interest"/);

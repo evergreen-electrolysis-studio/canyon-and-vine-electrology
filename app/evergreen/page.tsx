@@ -12,7 +12,7 @@ import additions from "./evergreen.module.css";
 const url = "https://evergreenelectrolysisstudio.com/";
 const image = "https://evergreenelectrolysisstudio.com/evergreen-hero-monochrome-v1.webp";
 const imageAlt = "Black-and-white portrait of a woman against a dark background";
-const description = "Feel at home in your skin. Thoughtful electrolysis care in American Canyon, California. Evergreen Electrolysis Studio is coming summer 2027; join the interest list.";
+const description = "Electrolysis for permanent hair removal in American Canyon, California. Evergreen Electrolysis Studio is coming summer 2027. Join the interest list.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
@@ -52,6 +52,7 @@ const questions = [
   { title: "How does electrolysis remove hair?", text: "A fine probe follows the natural opening of an individual hair follicle. A small electrical current treats the hair-growth cells. Galvanic uses a chemical reaction, thermolysis uses heat, and blend combines the two. The method and settings are selected for the hair, skin, and area." },
   { title: "Does my hair color or skin tone matter?", text: "Electrolysis does not depend on hair pigment. It can treat every natural hair color, including blonde, red, gray, and white, across skin tones. Your consultation is the place to discuss your skin, hair, and individual suitability." },
   { title: "Why is more than one visit needed?", text: "Hair grows in cycles, and not every hair is ready to treat at the same time. The amount and structure of hair, previous removal methods, hormones, and appointment consistency affect the course of treatment. Your schedule is reviewed as you go; there is no single timeline for everyone." },
+  { title: "How do I choose an appointment length?", text: "You do not need to choose a treatment length when you join the interest list. Nav will discuss the area you want treated and your goals, then help plan an appropriate appointment length. You can view our treatment rates above." },
   { title: "What does a treatment feel like?", text: "You may feel brief heat, a pinch, or a sting. Sensitivity varies with the person and the area. Discuss comfort with Nav; a small test treatment, when appropriate, can help you understand the sensation before a longer session." },
   { title: "What should I know before and after a visit?", text: "Leave enough visible hair for treatment and discuss skin products, medicines, and recent procedures with Nav. Our preparation and aftercare guide covers the basics; Nav will tailor instructions to your skin and treatment area.", guide: true },
   { title: "Can we discuss hair associated with hormonal changes?", text: "Yes. Visible hair associated with hormonal changes, including PCOS or menopause, can be part of your treatment discussion. Electrolysis removes hair; it does not diagnose or treat the underlying condition. Medical concerns belong with your healthcare professional." },
@@ -69,19 +70,19 @@ export default function EvergreenHomepage() {
         <a className={styles.headerCta} href="#contact">Join interest list</a>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className={styles.hero} aria-labelledby="hero-title">
+        <section className={`${styles.hero} ${additions.hero}`} aria-labelledby="hero-title">
           <div className={styles.heroHeading}>
             <p className={styles.eyebrow}>American Canyon, California · Coming summer 2027</p>
             <h1 id="hero-title">Feel at home<br /><em>in your skin.</em></h1>
           </div>
+          <div className={styles.heroIntroduction}>
+            <p>Electrolysis for permanent hair removal in American Canyon. Thoughtful, one-follicle-at-a-time care for every skin tone and hair color, with a plan tailored to your goals.</p>
+            <a className={styles.button} href="#contact">Join interest list</a>
+            <a className={styles.textLink} href="#first-visit">A look at your first visit <span aria-hidden="true">↓</span></a>
+          </div>
           <div className={styles.heroPhoto}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/evergreen-hero-monochrome-v1.webp" alt={imageAlt} width="1586" height="992" loading="eager" fetchPriority="high" />
-          </div>
-          <div className={styles.heroIntroduction}>
-            <p>Thoughtful, one-follicle-at-a-time care for every skin tone and hair color, with a treatment plan tailored to your goals.</p>
-            <a className={styles.button} href="#contact">Join interest list</a>
-            <a className={styles.textLink} href="#first-visit">A look at your first visit <span aria-hidden="true">↓</span></a>
           </div>
         </section>
 
@@ -125,7 +126,7 @@ export default function EvergreenHomepage() {
             <p>Together, we’ll choose a session length that fits your treatment area, goals, and comfort.</p>
           </div>
           <details className={styles.rateDisclosure}>
-            <summary><span>View treatment rates</span><span className={styles.rateToggle} aria-hidden="true">+</span></summary>
+            <summary><span>View rates · 15–120 minute sessions</span><span className={styles.rateToggle} aria-hidden="true">+</span></summary>
             <div className={styles.rateSheet}>
               <TreatmentRates />
               <p>These are treatment rates. Consultation availability will be shared as opening approaches.</p>
@@ -182,14 +183,14 @@ export default function EvergreenHomepage() {
         </section>
 
         <section className={styles.contact} id="contact" aria-labelledby="contact-title">
-          <div className={styles.contactIntro}><div className={styles.contactCopy}><p className={styles.eyebrow}>06 / Coming summer 2027</p><h2 id="contact-title">Join the<br /><em>interest list.</em></h2><p>Be part of what’s next for Evergreen Electrolysis Studio. Leave your details for opening updates and first news of consultation availability.</p></div><div className={styles.location}><h3>Evergreen Electrolysis Studio</h3><p>American Canyon, California<br />Welcoming clients from Napa, Solano, and Marin counties.</p><dl><div><dt>Address</dt><dd>American Canyon, CA</dd></div><div><dt>Email Nav</dt><dd><a className={additions.email} href="mailto:nav@evergreenelectrolysisstudio.com">nav@evergreenelectrolysisstudio.com</a></dd></div><div><dt>Hours</dt><dd>Monday–Friday · 8am–4pm</dd></div></dl><p className={additions.contactNote}>Use email for general questions and appointment messages. Ask Nav how to share health information or photos privately.</p></div></div>
-          <div className={styles.formWrap}><ConsultationForm tone="light" intent="interest" submitLabel="Join the interest list" heading="Your contact details" /></div>
+          <div className={styles.contactIntro}><div className={styles.contactCopy}><p className={styles.eyebrow}>06 / Coming summer 2027</p><h2 id="contact-title">Join the<br /><em>interest list.</em></h2><p>Be part of what’s next for Evergreen Electrolysis Studio. Leave your details for opening updates and first news of consultation availability.</p></div><div className={styles.location}><h3>Evergreen Electrolysis Studio</h3><p>American Canyon, California<br />Welcoming clients from Napa, Solano, and Marin counties.</p><dl><div><dt>Location</dt><dd>American Canyon, CA</dd></div><div><dt>Email Nav</dt><dd><a className={additions.email} href="mailto:nav@evergreenelectrolysisstudio.com">nav@evergreenelectrolysisstudio.com</a></dd></div><div><dt>Appointment hours</dt><dd>To be shared before opening.</dd></div></dl><p className={additions.contactNote}>Use email for general questions and appointment messages. Ask Nav how to share health information or photos privately.</p></div></div>
+          <div className={`${styles.formWrap} ${additions.contactForm}`}><ConsultationForm tone="light" intent="interest" submitLabel="Join the interest list" heading="Your contact details" /></div>
         </section>
       </main>
       <footer className={styles.footer}>
         <div className={styles.footerTop}><a href="#top">Evergreen<span>Electrolysis Studio</span></a><p>Personal care.<br />American Canyon, California.</p></div>
         <p className={styles.disclaimer}>Results and treatment timelines vary by individual. Suitability is assessed during consultation. Information on this site is educational and is not medical advice; consult a qualified healthcare professional about medical concerns.</p>
-        <div className={styles.footerBottom}><span>Evergreen Electrolysis Studio</span><a href="#top">Back to top ↑</a></div>
+        <div className={`${styles.footerBottom} ${additions.footerLinks}`}><span>Evergreen Electrolysis Studio</span><a href="#preparation-aftercare">Preparation &amp; aftercare</a><a href="#top">Back to top ↑</a></div>
       </footer>
     </div>
   );

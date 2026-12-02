@@ -3,6 +3,11 @@
 .inlineLink { display: inline-block; margin-top: .75rem; text-decoration: underline; }
 .email { overflow-wrap: anywhere; text-decoration: underline; font-size: 1rem; }
 .contactNote { max-width: 32rem; }
+.footerLinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+/* Production-only readability; archived design concepts retain their original styles. */
+.contactForm.contactForm form p,
+.contactForm.contactForm form summary,
+.contactForm.contactForm form label > span { font-size: .875rem; }
 .guide { padding: 4.5rem 7% 5.5rem; border-top: 1px solid var(--line); }
 .guideHeader { max-width: 48rem; }
 .guideHeader h2 { margin: 1.25rem 0 !important; }
@@ -23,6 +28,7 @@
 .sources li { font-size: .875rem; margin-bottom: .45rem; }
 .sources a { text-decoration: underline; }
 @media (max-width: 760px) {
+  .hero.hero { grid-template-areas: "heading" "intro" "photo"; }
   .guide { padding: 3.5rem 5%; }
   .guideColumns { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.8rem; }
   .guideHelp { padding: 1.3rem; }
