@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import ConsultationForm from "../components/ConsultationForm";
 import TreatmentRates from "../components/TreatmentRates";
 import styles from "../concepts/design-09/design09.module.css";
@@ -49,36 +50,39 @@ const steps = [
 ];
 
 const questions = [
+  { title: "What happens after I join the interest list?", text: "We’ll share opening updates and let you know when consultations are available. If you’d like to move forward, you’ll talk with Nav by phone before she sends your private forms. You’ll arrange a visit separately.", link: "#first-visit", label: "See the steps to your first visit" },
   { title: "How does electrolysis remove hair?", text: "A fine probe follows the natural opening of an individual hair follicle. A small electrical current treats the hair-growth cells. Galvanic uses a chemical reaction, thermolysis uses heat, and blend combines the two. The method and settings are selected for the hair, skin, and area." },
   { title: "Does my hair color or skin tone matter?", text: "Electrolysis does not depend on hair pigment. It can treat every natural hair color, including blonde, red, gray, and white, across skin tones. Your consultation is the place to discuss your skin, hair, and individual suitability." },
   { title: "Why is more than one visit needed?", text: "Hair grows in cycles, and not every hair is ready to treat at the same time. The amount and structure of hair, previous removal methods, hormones, and appointment consistency affect the course of treatment. Your schedule is reviewed as you go; there is no single timeline for everyone." },
-  { title: "How do I choose an appointment length?", text: "You do not need to choose a treatment length when you join the interest list. Nav will discuss the area you want treated and your goals, then help plan an appropriate appointment length. You can view our treatment rates above." },
+  { title: "How do I choose an appointment length?", text: "You don’t need to decide when you join the interest list. Nav will ask about the area you’d like treated and your goals, then help you choose a session length.", link: "#rates", label: "Compare session lengths and rates" },
   { title: "What does a treatment feel like?", text: "You may feel brief heat, a pinch, or a sting. Sensitivity varies with the person and the area. Discuss comfort with Nav; a small test treatment, when appropriate, can help you understand the sensation before a longer session." },
-  { title: "What should I know before and after a visit?", text: "Leave enough visible hair for treatment and discuss skin products, medicines, and recent procedures with Nav. Our preparation and aftercare guide covers the basics; Nav will tailor instructions to your skin and treatment area.", guide: true },
+  { title: "What should I know before and after a visit?", text: "Leave enough visible hair for treatment and discuss skin products, medicines, and recent procedures with Nav. Our preparation and aftercare guide covers the basics; Nav will tailor instructions to your skin and treatment area.", link: "#preparation-aftercare", label: "Read the preparation & aftercare guide" },
   { title: "Can we discuss hair associated with hormonal changes?", text: "Yes. Visible hair associated with hormonal changes, including PCOS or menopause, can be part of your treatment discussion. Electrolysis removes hair; it does not diagnose or treat the underlying condition. Medical concerns belong with your healthcare professional." },
 ];
 
 export default function EvergreenHomepage() {
   return (
-    <div className={styles.page} id="top">
+    <div className={`${styles.page} ${additions.studio}`} id="top">
       <a className={styles.skipLink} href="#main-content">Skip to content</a>
       <header className={styles.header}>
         <a className={styles.wordmark} href="#top" aria-label="Evergreen Electrolysis Studio home"><span>Evergreen</span><small>Electrolysis Studio</small></a>
         <nav className={styles.navigation} aria-label="Primary navigation">
-          <a href="#care">Treatment</a><a href="#nav">Meet Nav</a><a href="#rates">Rates</a><a href="#questions">Questions</a>
+          <a href="#care">Treatment</a><a className={additions.wideNav} href="#first-visit">First visit</a><a href="#nav">Meet Nav</a><a href="#rates">Rates</a><a href="#questions">Questions</a>
         </nav>
         <a className={styles.headerCta} href="#contact">Join interest list</a>
       </header>
       <main id="main-content" tabIndex={-1}>
         <section className={`${styles.hero} ${additions.hero}`} aria-labelledby="hero-title">
           <div className={styles.heroHeading}>
-            <p className={styles.eyebrow}>American Canyon, California · Coming summer 2027</p>
+            <p className={`${styles.eyebrow} ${additions.opening}`}><span>American Canyon, CA</span><span>Coming summer 2027</span></p>
             <h1 id="hero-title">Feel at home<br /><em>in your skin.</em></h1>
           </div>
-          <div className={styles.heroIntroduction}>
-            <p>Electrolysis for permanent hair removal in American Canyon. Thoughtful, one-follicle-at-a-time care for every skin tone and hair color, with a plan tailored to your goals.</p>
-            <a className={styles.button} href="#contact">Join interest list</a>
-            <a className={styles.textLink} href="#first-visit">A look at your first visit <span aria-hidden="true">↓</span></a>
+          <div className={`${styles.heroIntroduction} ${additions.intro}`}>
+            <p>Permanent hair removal with electrolysis. Nav works with every skin tone and hair color, starting with the areas that matter to you.</p>
+            <a className={styles.button} href="#contact">Join the interest list
+              <svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 10h23m-8-8 8 8-8 8" /></svg>
+            </a>
+            <a className={styles.textLink} href="#first-visit">What to expect at your first visit <span aria-hidden="true">↓</span></a>
           </div>
           <div className={styles.heroPhoto}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,24 +123,27 @@ export default function EvergreenHomepage() {
           </dl>
         </section>
 
-        <section className={styles.ratesSection} id="rates" aria-labelledby="rates-title">
+        <section className={`${styles.ratesSection} ${additions.rates}`} id="rates" aria-labelledby="rates-title">
           <div className={styles.ratesIntro}>
             <p className={styles.eyebrow}>04 / Planning your visits</p>
-            <h2 id="rates-title">Treatment rates</h2>
-            <p>Together, we’ll choose a session length that fits your treatment area, goals, and comfort.</p>
+            <h2 id="rates-title">Treatment <em>rates.</em></h2>
+            <p>Sessions range from 15 minutes to two hours. Nav will help you choose a length that fits your treatment area, goals, and comfort.</p>
+            <a className={styles.textLink} href="#first-visit">How to get started <span aria-hidden="true">↑</span></a>
           </div>
-          <details className={styles.rateDisclosure}>
-            <summary><span>View rates · 15–120 minute sessions</span><span className={styles.rateToggle} aria-hidden="true">+</span></summary>
-            <div className={styles.rateSheet}>
-              <TreatmentRates />
-              <p>These are treatment rates. Consultation availability will be shared as opening approaches.</p>
-            </div>
-          </details>
+          <div className={styles.rateSheet}>
+            <TreatmentRates />
+            <p>Consultation availability will be shared as opening approaches.</p>
+          </div>
         </section>
 
         <section className={styles.questions} id="questions" aria-labelledby="questions-title">
           <div><p className={styles.eyebrow}>05 / A little clarity</p><h2 id="questions-title">Good questions.<br /><em>Thoughtful answers.</em></h2><p>Understanding the process is part of feeling ready.</p></div>
-          <div className={styles.answers}>{questions.map(question => <details key={question.title}><summary>{question.title}<span className={styles.plus} aria-hidden="true">+</span></summary><p>{question.text}{question.guide && <><br /><a className={additions.inlineLink} href="#preparation-aftercare">Read the preparation &amp; aftercare guide</a></>}</p></details>)}</div>
+          <div className={styles.answers}>{questions.map(question => (
+            <details key={question.title}>
+              <summary>{question.title}<span className={styles.plus} aria-hidden="true">+</span></summary>
+              <p>{question.text}{question.link && <><br /><a className={additions.inlineLink} href={question.link}>{question.label}</a></>}</p>
+            </details>
+          ))}</div>
         </section>
 
         <section className={additions.guide} id="preparation-aftercare" aria-labelledby="guide-title">
@@ -145,8 +152,13 @@ export default function EvergreenHomepage() {
             <h2 id="guide-title">Preparation &amp; <em>aftercare.</em></h2>
             <p>A little preparation helps us plan your visit and care for your skin. This general guide supports the individual instructions Nav will provide for your treatment area, skin response, and products used.</p>
           </div>
+          <nav aria-label="Visit guide" className={additions.guideNav}>
+            <a href="#before-your-visit">Before your visit</a>
+            <a href="#after-treatment">After treatment</a>
+            <a href="#when-to-get-help">When to get help</a>
+          </nav>
           <div className={additions.guideColumns}>
-            <div>
+            <div id="before-your-visit">
               <h3>Before your appointment</h3>
               <ul>
                 <li>Complete your private questionnaire and consent. Tell Nav about changes in medicines, skin products, health, implants, or recent procedures before each visit.</li>
@@ -156,7 +168,7 @@ export default function EvergreenHomepage() {
                 <li>Bring your questions and tell Nav about comfort, positioning, or communication needs.</li>
               </ul>
             </div>
-            <div>
+            <div id="after-treatment">
               <h3>After treatment</h3>
               <p>Some temporary redness or tenderness can occur. The response varies by person and treatment area.</p>
               <ul>
@@ -167,7 +179,7 @@ export default function EvergreenHomepage() {
               </ul>
             </div>
           </div>
-          <div className={additions.guideHelp}>
+          <div className={additions.guideHelp} id="when-to-get-help">
             <h3>When to get help</h3>
             <p>Contact Nav about an unexpected reaction or symptoms that are not settling. Increasing redness, warmth, swelling or pain, pus, fever, blistering, or persistent bleeding need prompt medical advice; do not wait for a studio email reply. For breathing difficulty, collapse, or another emergency, call 911.</p>
             <p>For routine questions, <a href="mailto:nav@evergreenelectrolysisstudio.com">email Nav</a>. Keep detailed health information and photographs in the private process agreed with Nav.</p>
@@ -183,7 +195,24 @@ export default function EvergreenHomepage() {
         </section>
 
         <section className={styles.contact} id="contact" aria-labelledby="contact-title">
-          <div className={styles.contactIntro}><div className={styles.contactCopy}><p className={styles.eyebrow}>06 / Coming summer 2027</p><h2 id="contact-title">Join the<br /><em>interest list.</em></h2><p>Be part of what’s next for Evergreen Electrolysis Studio. Leave your details for opening updates and first news of consultation availability.</p></div><div className={styles.location}><h3>Evergreen Electrolysis Studio</h3><p>American Canyon, California<br />Welcoming clients from Napa, Solano, and Marin counties.</p><dl><div><dt>Location</dt><dd>American Canyon, CA</dd></div><div><dt>Email Nav</dt><dd><a className={additions.email} href="mailto:nav@evergreenelectrolysisstudio.com">nav@evergreenelectrolysisstudio.com</a></dd></div><div><dt>Appointment hours</dt><dd>To be shared before opening.</dd></div></dl><p className={additions.contactNote}>Use email for general questions and appointment messages. Ask Nav how to share health information or photos privately.</p></div></div>
+          <div className={styles.contactIntro}>
+            <div className={styles.contactCopy}>
+              <p className={styles.eyebrow}>06 / Coming summer 2027</p>
+              <h2 id="contact-title">Join the<br /><em>interest list.</em></h2>
+              <p>We’ll share opening updates and let you know when consultations are available. Your first step will be a phone conversation with Nav. Joining the list doesn’t book a visit.</p>
+              <p>Already on the list? <a className={additions.email} href="mailto:nav@evergreenelectrolysisstudio.com">Email Nav</a> with general questions.</p>
+            </div>
+            <div className={`${styles.location} ${additions.location}`}>
+              <h3>Evergreen Electrolysis Studio</h3>
+              <p>Welcoming clients from Napa, Solano, and Marin counties.</p>
+              <dl>
+                <div><dt>Location</dt><dd>American Canyon, CA</dd></div>
+                <div><dt>Appointment hours</dt><dd>To be shared before opening.</dd></div>
+                <div><dt>Email Nav</dt><dd><a className={additions.email} href="mailto:nav@evergreenelectrolysisstudio.com">nav@evergreenelectrolysisstudio.com</a></dd></div>
+              </dl>
+              <p className={additions.contactNote}>Use email for general questions and appointment messages. Ask Nav how to share health information or photos privately.</p>
+            </div>
+          </div>
           <div className={`${styles.formWrap} ${additions.contactForm}`}><ConsultationForm tone="light" intent="interest" submitLabel="Join the interest list" heading="Your contact details" /></div>
         </section>
       </main>
