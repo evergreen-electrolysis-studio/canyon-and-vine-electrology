@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { buildInterestController } from "../scripts/interest-controller.mjs";
 import test from "node:test";
 
 const controller = await readFile(new URL("../public/consultation-form.js", import.meta.url), "utf8");
@@ -64,7 +65,7 @@ function pageFixture({ configured = true, modalSupported = true, theme, requestT
   return { form, fields, choices, button, emailOption, status, phoneError, securityStatus, dialog, dialogNodes, top, optionalDetails, get widgetOptions() { return widgetContainer.options; }, submit: () => form.dispatch("submit", { preventDefault() {} }) };
 }
 
-function fixture({ configured = true, modalSupported = true, theme, requestType, submitLabel, initiallyMounted = true, apiReady = true, response = { ok: true, json: async () => ({ ok: true }) } } = {}) {
+function fixture({ clock, configured = true, modalSupported = true, theme, requestType, submitLabel, initiallyMounted = true, apiReady = true, response = { ok: true, json: async () => ({ ok: true }) } } = {}) {
   const page = pageFixture({ configured, modalSupported, theme, requestType, submitLabel });
   let current = initiallyMounted ? page : null;
   page.form.isConnected = initiallyMounted;
@@ -89,9 +90,14 @@ function fixture({ configured = true, modalSupported = true, theme, requestType,
       get(name) { return this.values[name]; }
       getAll(name) { return this.multiple[name] ?? []; }
     },
-    crypto, AbortSignal, fetch: async (url, options) => { calls.push({ url, ...options }); if (response instanceof Error) throw response; return response; },
+    crypto, AbortSignal, fetch: async (url, options) => {
+      if (options.method === "HEAD") return clock?.(url, options);
+      calls.push({ url, ...options });
+      if (response instanceof Error) throw response;
+      return response;
+    },
   });
-  const runController = () => vm.runInContext(requestType === "interest" ? controller + interestValidation : controller, context);
+  const runController = () => vm.runInContext(requestType === "interest" ? buildInterestController(controller, interestValidation) : controller, context);
   const mutate = () => observers.forEach(callback => callback());
   const navigate = (next = pageFixture({ configured, modalSupported })) => {
     if (current) current.form.isConnected = false;
@@ -595,4 +601,47 @@ test("custom submit wording stays consistent through verification and retry", as
   assert.equal(f.dialog.open, false);
   f.widgetOptions.callback("retry-token");
   assert.ok(f.securityStatus.textContent.includes(label));
+});
+
+test("a refused digit cannot undo the warning for a rejected phone replacement", async () => {
+  for (const path of ["beforeinput", "input"]) {
+    const f = fixture({ requestType: "interest" }), phone = f.fields.phone;
+    phone.setSelectionRange(0, phone.value.length);
+    await phone.dispatch("paste", { clipboardData: { getData: () => "4155550111 ext. 5" }, preventDefault() {} });
+    assert.ok(phone.customValidity);
+    phone.setSelectionRange(phone.value.length, phone.value.length);
+    if (path === "input") phone.value += "5";
+    await phone.dispatch(path, { inputType: "insertText", data: "5", preventDefault() {} });
+    assert.ok(phone.customValidity);
+    f.widgetOptions.callback("token");
+    await f.submit();
+    assert.equal(f.calls.length, 0);
+    phone.value = "4155550111"; phone.selectionStart = 10;
+    await phone.dispatch("input", { inputType: "insertFromPaste" });
+    await f.submit();
+    assert.equal(JSON.parse(f.calls[0].body).phone, "+14155550111");
+  }
+});
+
+test("interest attempts keep one server timestamp across retries even on a fast device", async () => {
+  const serverTime = Math.floor(Date.now() / 1000) * 1000 - 120000;
+  const probes = [];
+  const f = fixture({ requestType: "interest", response: new Error("interrupted"), clock(url, options) {
+    probes.push([url, options.credentials, options.body]);
+    return new Response(null, { headers: { Date: new Date(serverTime).toUTCString() } });
+  } });
+  for (const token of ["first", "second"]) { f.widgetOptions.callback(token); await f.submit(); }
+  assert.deepEqual(probes, [["/", "omit", undefined]]);
+  assert.equal(f.calls.length, 2);
+  const [first, second] = f.calls.map(call => JSON.parse(call.body));
+  assert.equal(first.startedAt, serverTime);
+  assert.equal(second.startedAt, serverTime);
+  assert.equal(second.submissionId, first.submissionId);
+});
+
+test("an unavailable server clock does not block the first interest attempt", async () => {
+  const f = fixture({ requestType: "interest", clock() { throw new Error("offline"); } });
+  f.widgetOptions.callback("token"); await f.submit();
+  assert.equal(f.calls.length, 1);
+  assert.ok(Number.isSafeInteger(JSON.parse(f.calls[0].body).startedAt));
 });

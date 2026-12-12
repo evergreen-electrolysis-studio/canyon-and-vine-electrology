@@ -4,6 +4,8 @@ import { cp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { buildInterestController } from "./interest-controller.mjs";
+
 const projectRoot = fileURLToPath(new URL("..", import.meta.url));
 const clientDirectory = path.join(projectRoot, "dist/client");
 const canonicalUrl = "https://evergreenelectrolysisstudio.com/";
@@ -100,7 +102,7 @@ replaceOnce(siteKeyPattern, `data-site-key="${production ? consultation.turnstil
 // exports add Evergreen's field checks, in the same deferred script.
 const sharedController = await readFile(path.join(clientDirectory, "consultation-form.js"));
 assert.deepEqual(sharedController, await readFile(path.join(projectRoot, "public/consultation-form.js")), "Built controller must match its reviewed source");
-const controller = Buffer.concat([sharedController, await readFile(path.join(projectRoot, "app/evergreen/interest-validation.js"))]);
+const controller = Buffer.from(buildInterestController(sharedController, await readFile(path.join(projectRoot, "app/evergreen/interest-validation.js"))));
 const controllerVersion = createHash("sha256").update(controller).digest("hex").slice(0, 12);
 replaceOnce(/<\/body>/, `<script src="/consultation-form.js?v=${controllerVersion}" defer></script></body>`, "body closing tag");
 assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1);
