@@ -5,6 +5,7 @@ import { access, mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises"
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { buildInterestController } from "../scripts/interest-controller.mjs";
 import { after, before, test } from "node:test";
 
 const run = promisify(execFile);
@@ -159,10 +160,10 @@ test("every exported page dependency resolves locally and only the reviewed form
     return result;
   }
   assert.deepEqual((await files(productionDirectory)).sort(), [...expectedFiles].sort(), "No unrelated source, archive or assets may leak into deployment");
-  const controller = Buffer.concat([
+  const controller = Buffer.from(buildInterestController(
     await readFile(path.join(projectRoot, "public/consultation-form.js")),
     await readFile(path.join(projectRoot, "app/evergreen/interest-validation.js")),
-  ]);
+  ));
   const version = createHash("sha256").update(controller).digest("hex").slice(0, 12);
   for (const [html, directory] of [[preview, previewDirectory], [production, productionDirectory]]) {
     const executableScripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/g)].filter(([, attributes]) => !/\btype="application\/ld\+json"/.test(attributes)).map(([tag]) => tag);
