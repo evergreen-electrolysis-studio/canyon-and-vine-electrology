@@ -6,13 +6,13 @@ for (const form of document.querySelectorAll('form[data-request-type="interest"]
   const preference = form.elements.namedItem("contactPreference");
 
   // The shared form disables Email and deselects it while an address is
-  // incomplete. Remember the visitor's choice until they choose differently
-  // or leave the address blank.
+  // incomplete. Keep the existing choice visible while native validation
+  // blocks sending so choosing No preference fires a real change event.
   let prefersEmail = preference.value === "Email";
   preference.addEventListener("change", () => { prefersEmail = preference.value === "Email"; });
   email.addEventListener("blur", () => { if (!email.value.trim()) prefersEmail = false; });
   email.addEventListener("input", () => {
-    if (prefersEmail && email.value.trim() && email.validity.valid) preference.value = "Email";
+    if (prefersEmail && email.value.trim()) preference.value = "Email";
   });
 
   // Match the inquiry service's character checks. Keep the original text
