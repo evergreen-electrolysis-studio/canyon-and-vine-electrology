@@ -180,3 +180,19 @@ test("exporting both environments leaves the complete historical baseline untouc
 test("export refuses an output path outside the generated out directory", async () => {
   await assert.rejects(run(process.execPath, [exporter, "--output=public"], { cwd: projectRoot }), /Export output must be a subdirectory of out/);
 });
+
+test("both exported forms check optional email domains before contact preference or submission", () => {
+  for (const html of [preview, production]) {
+    const input = html.match(/<input\b[^>]*id="consultation-email"[^>]*>/)?.[0] ?? "";
+    assert.match(input, /type="email"/);
+    assert.doesNotMatch(input, /\brequired\b/);
+    assert.match(input, /title="[^"]*name@example\.com/);
+    assert.match(input, /aria-describedby="consultation-email-hint"/);
+    assert.match(html, /id="consultation-email-hint"[^>]*>[^<]*name@example\.com/);
+    const pattern = input.match(/\bpattern="([^"]+)"/)?.[1];
+    assert.ok(pattern);
+    const valid = new RegExp("^(?:" + pattern + ")$", "v");
+    for (const bad of ["person@example", "person@domain.", "a@.test", "a b@example.test", "a@host\u200b.test"]) assert(!valid.test(bad), bad);
+    for (const good of ["person@example.test", "a+b@sub.domain.test"]) assert(valid.test(good), good);
+  }
+});
