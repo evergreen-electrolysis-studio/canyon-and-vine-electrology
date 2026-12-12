@@ -96,7 +96,13 @@ const siteKeyPattern = new RegExp(`data-site-key="${escapeRegex(consultation.tur
 replaceOnce(endpointPattern, `data-endpoint="${production ? consultation.endpoint : previewEndpoint}"`, "form endpoint");
 replaceOnce(actionPattern, `action="${production ? consultation.endpoint : previewEndpoint}"`, "form action");
 replaceOnce(siteKeyPattern, `data-site-key="${production ? consultation.turnstileSiteKey : previewSiteKey}"`, "Turnstile site key");
-replaceOnce(/<\/body>/, '<script src="/consultation-form.js?v=20261119-phone-fix" defer></script></body>', "body closing tag");
+// Preserve the shared script and archive byte for byte. Only the public
+// exports add Evergreen's field checks, in the same deferred script.
+const sharedController = await readFile(path.join(clientDirectory, "consultation-form.js"));
+assert.deepEqual(sharedController, await readFile(path.join(projectRoot, "public/consultation-form.js")), "Built controller must match its reviewed source");
+const controller = Buffer.concat([sharedController, await readFile(path.join(projectRoot, "app/evergreen/interest-validation.js"))]);
+const controllerVersion = createHash("sha256").update(controller).digest("hex").slice(0, 12);
+replaceOnce(/<\/body>/, `<script src="/consultation-form.js?v=${controllerVersion}" defer></script></body>`, "body closing tag");
 assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1);
 assert(html.includes(`rel="canonical" href="${canonicalUrl}"`));
 assert(html.includes('data-request-type="interest"'));
@@ -139,7 +145,6 @@ for (const asset of ["/evergreen-hero-monochrome-v1.webp", "/evergreen-portrait-
 assert(!assets.has("/quiet-practice-hero.jpg") && !assets.has("/editorial-portrait-v2.jpg"), "Production must use the monochrome copies");
 assert([...assets].some((asset) => asset.endsWith(".css")));
 assert([...assets].some((asset) => asset.endsWith(".woff2")));
-assert.deepEqual(await readFile(path.join(clientDirectory, "consultation-form.js")), await readFile(path.join(projectRoot, "public/consultation-form.js")), "Exported controller must match its reviewed source");
 
 // Validate first, then replace only this generated artifact directory.
 await rm(outputDirectory, { recursive: true, force: true });
@@ -147,7 +152,8 @@ await mkdir(outputDirectory, { recursive: true });
 for (const asset of [...assets].sort()) {
   const destination = path.join(outputDirectory, asset.slice(1));
   await mkdir(path.dirname(destination), { recursive: true });
-  await cp(path.join(clientDirectory, asset.slice(1)), destination);
+  if (asset === "/consultation-form.js") await writeFile(destination, controller);
+  else await cp(path.join(clientDirectory, asset.slice(1)), destination);
 }
 await writeFile(path.join(outputDirectory, "index.html"), html);
 await writeFile(path.join(outputDirectory, "404.html"), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>Page not found | Evergreen Electrolysis Studio</title></head><body><main><h1>Page not found</h1><p>This page may have moved, or the address may be incorrect.</p><a href="/">Return to Evergreen Electrolysis Studio</a></main></body></html>\n');
