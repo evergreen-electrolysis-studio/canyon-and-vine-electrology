@@ -269,7 +269,8 @@ test("interest form keeps an explicit email preference through edits and respect
     f.widgetOptions.callback("token");
     await f.submit();
     assert.equal(f.calls.length, 0, "a partial address is never sent");
-    if (nextChoice !== null) {
+    assert.equal(contactPreference.value, "Email", "The visible selection stays accurate during corrections");
+    if (nextChoice !== null && nextChoice !== contactPreference.value) {
       contactPreference.value = nextChoice;
       await contactPreference.dispatch("change");
     }
