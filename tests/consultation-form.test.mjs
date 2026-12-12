@@ -4,6 +4,7 @@ import vm from "node:vm";
 import test from "node:test";
 
 const controller = await readFile(new URL("../public/consultation-form.js", import.meta.url), "utf8");
+const interestValidation = await readFile(new URL("../app/evergreen/interest-validation.js", import.meta.url), "utf8");
 
 function eventTarget() {
   return {
@@ -34,6 +35,8 @@ function pageFixture({ configured = true, modalSupported = true, theme, requestT
     get validity() { return { valid: !this.customValidity && (key !== "email" || !this.value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)) }; },
     setCustomValidity(message) { this.customValidity = message; },
   }]));
+  const optionalDetails = { open: false };
+  fields.notes.closest = selector => selector === "details" ? optionalDetails : null;
   const checkbox = (value) => ({ ...eventTarget(), value, checked: false });
   const choices = { treatmentAreas: ["Chin & jawline", "Underarms", "Not sure yet"].map(checkbox), previousMethods: ["Tweezing", "Laser or IPL", "None"].map(checkbox) };
   const button = { disabled: true, textContent: "Request a consultation" };
@@ -55,10 +58,10 @@ function pageFixture({ configured = true, modalSupported = true, theme, requestT
     elements: { namedItem: (name) => fields[name] },
     querySelector: (selector) => selector.includes("button") ? button : selector.includes("phone-error") ? phoneError : selector.includes("security-status") ? securityStatus : selector.includes("status") ? status : selector.includes("email-preference") ? emailOption : widgetContainer,
     querySelectorAll: (selector) => selector === "input, select, textarea" ? [...Object.values(fields), ...Object.values(choices).flat()] : choices[selector.match(/name="([^\"]+)"/)[1]] ?? [],
-    reportValidity: () => Boolean(fields.firstName.value && fields.lastName.value && fields.phone.validity.valid && fields.email.validity.valid),
+    reportValidity: () => Boolean(fields.firstName.value && fields.lastName.value && Object.values(fields).every(field => field.validity.valid)),
     reset: () => { Object.entries(fields).forEach(([key, field]) => { field.value = key === "permissionVersion" ? initial.permissionVersion : ""; }); Object.values(choices).flat().forEach((choice) => { choice.checked = false; }); },
   };
-  return { form, fields, choices, button, emailOption, status, phoneError, securityStatus, dialog, dialogNodes, top, get widgetOptions() { return widgetContainer.options; }, submit: () => form.dispatch("submit", { preventDefault() {} }) };
+  return { form, fields, choices, button, emailOption, status, phoneError, securityStatus, dialog, dialogNodes, top, optionalDetails, get widgetOptions() { return widgetContainer.options; }, submit: () => form.dispatch("submit", { preventDefault() {} }) };
 }
 
 function fixture({ configured = true, modalSupported = true, theme, requestType, submitLabel, initiallyMounted = true, apiReady = true, response = { ok: true, json: async () => ({ ok: true }) } } = {}) {
@@ -88,7 +91,7 @@ function fixture({ configured = true, modalSupported = true, theme, requestType,
     },
     crypto, AbortSignal, fetch: async (url, options) => { calls.push({ url, ...options }); if (response instanceof Error) throw response; return response; },
   });
-  const runController = () => vm.runInContext(controller, context);
+  const runController = () => vm.runInContext(requestType === "interest" ? controller + interestValidation : controller, context);
   const mutate = () => observers.forEach(callback => callback());
   const navigate = (next = pageFixture({ configured, modalSupported })) => {
     if (current) current.form.isConnected = false;
@@ -250,6 +253,83 @@ test("keeps email optional while preventing an email-only preference without an 
   f.widgetOptions.callback("token"); await f.submit();
   assert.equal(f.calls.length, 0);
   assert.match(f.fields.email.customValidity, /email address/);
+});
+
+test("interest form keeps an explicit email preference through edits and respects later choices", async () => {
+  for (const nextChoice of [null, "Call", "Text", ""]) {
+    const f = fixture({ requestType: "interest" });
+    const { email, contactPreference } = f.fields;
+    email.value = "casey@example.test";
+    await email.dispatch("input");
+    contactPreference.value = "Email";
+    await contactPreference.dispatch("change");
+    email.value = "casey@example.";
+    await email.dispatch("input");
+    assert.equal(f.emailOption.disabled, true);
+    f.widgetOptions.callback("token");
+    await f.submit();
+    assert.equal(f.calls.length, 0, "a partial address is never sent");
+    assert.equal(contactPreference.value, "Email", "The visible selection stays accurate during corrections");
+    if (nextChoice !== null && nextChoice !== contactPreference.value) {
+      contactPreference.value = nextChoice;
+      await contactPreference.dispatch("change");
+    }
+    email.value = "casey@example.org";
+    await email.dispatch("input");
+    assert.equal(f.emailOption.disabled, false);
+    assert.equal(contactPreference.value, nextChoice ?? "Email");
+    await f.submit();
+    assert.equal(JSON.parse(f.calls[0].body).contactPreference, nextChoice ?? "Email");
+  }
+});
+
+test("leaving the email field blank cancels the preference even if an address is added later", async () => {
+  for (const address of ["", "new@example.test"]) {
+    const f = fixture({ requestType: "interest" });
+    const { email, contactPreference } = f.fields;
+    email.value = "casey@example.test";
+    await email.dispatch("input");
+    contactPreference.value = "Email";
+    await contactPreference.dispatch("change");
+    email.value = "";
+    await email.dispatch("input");
+    await email.dispatch("blur");
+    assert.equal(f.emailOption.disabled, true);
+    email.value = address;
+    await email.dispatch("input");
+    assert.equal(contactPreference.value, "");
+    f.widgetOptions.callback("token");
+    await f.submit();
+    const payload = JSON.parse(f.calls[0].body);
+    assert.equal(payload.email, address);
+    assert.equal(payload.contactPreference, "");
+  }
+});
+
+test("interest form catches unsupported characters locally and accepts a corrected entry", async () => {
+  for (const [name, bad, good, hint] of [
+    ["firstName", "Alex\u200B", "Álex", /first name/i],
+    ["lastName", "O\u200CNeil", "O’Neil", /last name/i],
+    ["notes", "What time works? 👩‍💻", "What time works?\n\tThanks! 🙂", /note/i],
+  ]) {
+    const f = fixture({ requestType: "interest" });
+    const field = f.fields[name];
+    f.widgetOptions.callback("token");
+    field.value = bad;
+    await field.dispatch("input");
+    assert.match(field.customValidity, hint);
+    await field.dispatch("invalid");
+    await f.submit();
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.resetCount, 0);
+    assert.equal(field.value, bad);
+    assert.equal(f.optionalDetails.open, name === "notes");
+    field.value = good;
+    await field.dispatch("input");
+    assert.equal(field.customValidity, "");
+    await f.submit();
+    assert.equal(JSON.parse(f.calls[0].body)[name], good);
+  }
 });
 
 test("none and unsure choices cannot coexist with specific selections", () => {
