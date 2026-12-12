@@ -77,6 +77,16 @@ assert.deepEqual(JSON.parse(structuredData), website);
 replaceOnce(/<\/head>/, `<script type="application/ld+json">${structuredData}</script></head>`, "head closing tag");
 
 assert.equal((html.match(/\bdata-consultation-form(?:=|\s|>)/g) ?? []).length, 1, "Expected exactly one interest-list form");
+// Browsers accept local domains such as "name@host" in type=email. The
+// inquiry service requires a dotted domain. Include that rule in native
+// validity so the shared controller also disables Email for incomplete input.
+// Preserve the archived forms and keep the public email field optional.
+replaceOnce(/id="consultation-email" type="email"/,
+  String.raw`id="consultation-email" type="email" pattern="[^\s@\p{Cc}\p{Cf}]+@[^\s@\p{Cc}\p{Cf}]+\.[^\s@\p{Cc}\p{Cf}]+" aria-describedby="consultation-email-hint" title="Enter a complete email address, such as name@example.com, or leave this field blank."`,
+  "public email validation");
+replaceOnce(/(<input id="consultation-email"[^>]*><\/label>)/,
+  '$1<small id="consultation-email-hint">For an email reply, include the full address, such as name@example.com.</small>',
+  "public email hint");
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const endpointPattern = new RegExp(`data-endpoint="${escapeRegex(consultation.endpoint)}"`);
 const actionPattern = new RegExp(`action="${escapeRegex(consultation.endpoint)}"`);
