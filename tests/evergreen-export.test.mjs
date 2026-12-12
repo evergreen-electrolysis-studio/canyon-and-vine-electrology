@@ -159,10 +159,18 @@ test("every exported page dependency resolves locally and only the reviewed form
     return result;
   }
   assert.deepEqual((await files(productionDirectory)).sort(), [...expectedFiles].sort(), "No unrelated source, archive or assets may leak into deployment");
-  const executableScripts = [...production.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/g)].filter(([, attributes]) => !/\btype="application\/ld\+json"/.test(attributes)).map(([tag]) => tag);
-  assert.deepEqual(executableScripts, ['<script src="/consultation-form.js?v=20261119-phone-fix" defer></script>']);
+  const controller = Buffer.concat([
+    await readFile(path.join(projectRoot, "public/consultation-form.js")),
+    await readFile(path.join(projectRoot, "app/evergreen/interest-validation.js")),
+  ]);
+  const version = createHash("sha256").update(controller).digest("hex").slice(0, 12);
+  for (const [html, directory] of [[preview, previewDirectory], [production, productionDirectory]]) {
+    const executableScripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/g)].filter(([, attributes]) => !/\btype="application\/ld\+json"/.test(attributes)).map(([tag]) => tag);
+    assert.deepEqual(executableScripts, [`<script src="/consultation-form.js?v=${version}" defer></script>`]);
+    assert.deepEqual(await readFile(path.join(directory, "consultation-form.js")), controller);
+  }
   assert.doesNotMatch(production, /modulepreload/);
-  for (const asset of ["consultation-form.js", "evergreen-hero-monochrome-v1.webp", "evergreen-portrait-monochrome-v1.webp", "favicon.svg", "icon-192.png", "apple-touch-icon.png"]) {
+  for (const asset of ["evergreen-hero-monochrome-v1.webp", "evergreen-portrait-monochrome-v1.webp", "favicon.svg", "icon-192.png", "apple-touch-icon.png"]) {
     assert.deepEqual(await readFile(path.join(productionDirectory, asset)), await readFile(path.join(projectRoot, "public", asset)), `${asset} must retain its reviewed bytes`);
   }
 });
